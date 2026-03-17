@@ -1,0 +1,675 @@
+<!-- Overlay Header -->
+<header class="absolute top-0 w-full z-50 flex items-center justify-between px-6 md:px-10 py-4 md:py-6 text-sm font-medium bg-gradient-to-b from-black/80 to-transparent">
+  <!-- Left: Logo Group -->
+  <div class="flex items-center gap-8 flex-1">
+    <div class="flex items-center gap-2">
+      <span class="bg-yellow-400 text-black px-2 py-1 font-bold rounded text-xs md:text-sm uppercase">
+        <%= cond do %>
+          <% @active_tab == "Genre" && @selected_genre -> %>
+            {@selected_genre}
+          <% @active_tab == "Country" && @selected_country -> %>
+            {@selected_country}
+          <% true -> %>
+            NEW
+        <% end %>
+      </span>
+      <span class="font-bold text-lg md:text-xl tracking-widest text-[#F2C94C] uppercase">
+        {if @active_tab == "TV Series", do: "SERIES", else: "MOVIE"}
+      </span>
+    </div>
+    
+<!-- Desktop Navigation Links -->
+    <nav class="hidden md:flex items-center justify-end gap-8 text-gray-300 flex-1 pr-6 xl:pr-10">
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="New Movie"
+        class={[
+          "relative group transition pb-1 cursor-pointer font-medium",
+          if(@active_tab == "New Movie", do: "text-white", else: "hover:text-white")
+        ]}
+      >
+        New Movie
+        <span class={[
+          "absolute bottom-0 left-0 h-[2px] bg-yellow-400 transition-all duration-300",
+          if(@active_tab == "New Movie", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+      
+<!-- Genre Dropdown -->
+      <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+        <a
+          href="#"
+          @click.prevent="open = !open"
+          class={[
+            "relative group transition pb-1 cursor-pointer flex items-center gap-1",
+            if(@active_tab == "Genre", do: "text-white", else: "hover:text-white")
+          ]}
+        >
+          Genre <.icon name="hero-chevron-down" class="size-3" />
+          <span class={[
+            "absolute bottom-0 left-0 h-[2px] bg-yellow-400 transition-all duration-300",
+            if(@active_tab == "Genre", do: "w-full", else: "w-0 group-hover:w-full")
+          ]}>
+          </span>
+        </a>
+
+        <div
+          x-show="open"
+          x-transition.opacity
+          style="display: none;"
+          class="absolute top-full left-0 mt-4 w-48 bg-black/90 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl py-2 z-[60]"
+        >
+          <%= for genre <- @genres do %>
+            <button
+              @click="open = false"
+              phx-click="set_genre"
+              phx-value-genre={genre}
+              class={[
+                "block w-full text-left px-4 py-2 text-sm transition-colors cursor-pointer",
+                if(@selected_genre == genre,
+                  do: "bg-yellow-500/10 text-yellow-400 font-bold",
+                  else: "text-gray-300 hover:bg-white/10 hover:text-white"
+                )
+              ]}
+            >
+              {genre}
+            </button>
+          <% end %>
+        </div>
+      </div>
+      
+<!-- Country Dropdown -->
+      <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+        <a
+          href="#"
+          @click.prevent="open = !open"
+          class={[
+            "relative group transition pb-1 cursor-pointer flex items-center gap-1",
+            if(@active_tab == "Country", do: "text-white", else: "hover:text-white")
+          ]}
+        >
+          Country <.icon name="hero-chevron-down" class="size-3" />
+          <span class={[
+            "absolute bottom-0 left-0 h-[2px] bg-yellow-400 transition-all duration-300",
+            if(@active_tab == "Country", do: "w-full", else: "w-0 group-hover:w-full")
+          ]}>
+          </span>
+        </a>
+
+        <div
+          x-show="open"
+          x-transition.opacity
+          style="display: none;"
+          class="absolute top-full left-0 mt-4 w-48 bg-black/90 backdrop-blur-xl border border-white/10 rounded-lg shadow-2xl py-2 z-[60]"
+        >
+          <%= for country <- @countries do %>
+            <button
+              @click="open = false"
+              phx-click="set_country"
+              phx-value-country={country}
+              class={[
+                "block w-full text-left px-4 py-2 text-sm transition-colors cursor-pointer",
+                if(@selected_country == country,
+                  do: "bg-yellow-500/10 text-yellow-400 font-bold",
+                  else: "text-gray-300 hover:bg-white/10 hover:text-white"
+                )
+              ]}
+            >
+              {country}
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="Movie"
+        class={[
+          "relative group transition pb-1 cursor-pointer",
+          if(@active_tab == "Movie", do: "text-white", else: "hover:text-white")
+        ]}
+      >
+        Movie
+        <span class={[
+          "absolute bottom-0 left-0 h-[2px] bg-yellow-400 transition-all duration-300",
+          if(@active_tab == "Movie", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="TV Series"
+        class={[
+          "relative group transition pb-1 cursor-pointer",
+          if(@active_tab == "TV Series", do: "text-white", else: "hover:text-white")
+        ]}
+      >
+        TV Series
+        <span class={[
+          "absolute bottom-0 left-0 h-[2px] bg-yellow-400 transition-all duration-300",
+          if(@active_tab == "TV Series", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+    </nav>
+  </div>
+  
+<!-- Right Section: Search & Mobile Menu Toggle -->
+  <div class="flex items-center gap-4">
+    <div class="hidden sm:block h-6 w-[1px] bg-white/20 mr-2"></div>
+    <!--  Expanding Search Bar -->
+    <div
+      id="search-navbar-container"
+      phx-update="ignore"
+      class="flex items-center justify-end"
+    >
+      <div
+        x-data="{ expanded: false, query: '' }"
+        @click.outside="if(expanded) { expanded = false; if(query !== '') { query = ''; $nextTick(() => { $refs.searchInput.dispatchEvent(new Event('input', {bubbles: true})) }); } }"
+        class="flex items-center transition-all duration-300 ease-in-out border rounded-sm overflow-hidden"
+        x-bind:class="expanded ? 'w-[40vw] sm:w-64 md:w-64 lg:w-72 bg-black/80 border-white/50 px-2 h-9' : 'w-10 border-transparent bg-transparent h-10'"
+      >
+        <form
+          phx-change="search"
+          phx-submit="search"
+          class="flex items-center w-full h-full"
+          @submit.prevent=""
+        >
+          <button
+            type="button"
+            @click="if(!expanded) { expanded = true; $nextTick(() => $refs.searchInput.focus()) }"
+            class="text-white hover:text-yellow-400 transition p-1 shrink-0 flex items-center justify-center cursor-pointer"
+          >
+            <.icon name="hero-magnifying-glass" class="w-6 h-6" />
+          </button>
+
+          <input
+            x-show="expanded"
+            type="text"
+            name="query"
+            x-model="query"
+            x-ref="searchInput"
+            phx-debounce="300"
+            placeholder="Titles, people, genres"
+            autocomplete="off"
+            class="bg-transparent border-none text-white text-xs md:text-sm focus:outline-none focus:ring-0 w-full p-0 pl-2 placeholder-white/40"
+          />
+
+          <button
+            x-show="expanded && query !== ''"
+            type="button"
+            @click="query = ''; expanded = false; $nextTick(() => { $refs.searchInput.dispatchEvent(new Event('input', {bubbles: true})) });"
+            class="text-white/50 hover:text-white shrink-0 ml-2 p-1"
+          >
+            <.icon name="hero-x-mark" class="w-5 h-5" />
+          </button>
+        </form>
+      </div>
+    </div>
+    
+<!-- Mobile Menu Toggle -->
+    <label
+      for="mobile-menu-toggle"
+      class="md:hidden cursor-pointer p-2 hover:bg-white/10 rounded-lg transition-colors ml-2"
+    >
+      <.icon name="hero-bars-3" class="w-8 h-8 text-white scale-110" />
+    </label>
+  </div>
+</header>
+
+<!-- Mobile Menu Overlay -->
+<input type="checkbox" id="mobile-menu-toggle" class="hidden peer" />
+
+<!-- Mobile Menu Backdrop (Tap to close) -->
+<label
+  for="mobile-menu-toggle"
+  class="fixed inset-0 z-[90] bg-black/60 opacity-0 pointer-events-none peer-checked:opacity-100 peer-checked:pointer-events-auto transition-opacity duration-500 md:hidden"
+>
+</label>
+
+<div class="fixed inset-y-0 right-0 w-[80%] z-[100] bg-black/95 backdrop-blur-xl translate-x-full peer-checked:translate-x-0 transition-transform duration-500 ease-in-out md:hidden flex flex-col shadow-2xl overflow-y-auto">
+  <div class="flex flex-col min-h-max p-8 md:p-10 pb-32">
+    <div class="flex justify-between items-center mb-8">
+      <div class="flex items-center gap-2">
+        <span class="bg-yellow-400 text-black px-2 py-1 font-bold rounded">Choose</span>
+        <span class="font-bold text-xl tracking-widest text-[#F2C94C]">category</span>
+      </div>
+      <label
+        for="mobile-menu-toggle"
+        class="cursor-pointer p-2 hover:bg-white/10 rounded-lg transition-colors"
+      >
+        <.icon name="hero-x-mark" class="w-10 h-10 text-white" />
+      </label>
+    </div>
+    <nav class="flex flex-col gap-8">
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="New Movie"
+        onclick="document.getElementById('mobile-menu-toggle').checked = false;"
+        class={[
+          "relative group font-black italic tracking-tighter transition w-fit",
+          if(@active_tab == "New Movie", do: "text-white", else: "text-white/60 hover:text-white")
+        ]}
+      >
+        NEW MOVIE
+        <span class={[
+          "absolute -bottom-2 left-0 h-[4px] bg-yellow-400 transition-all duration-300",
+          if(@active_tab == "New Movie", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+      
+<!-- Mobile Genre Dropdown -->
+      <div class="relative w-fit" x-data="{ open: false }">
+        <a
+          href="#"
+          @click.prevent="open = !open"
+          class={[
+            "relative group font-black italic tracking-tighter transition flex items-center gap-2",
+            if(@active_tab == "Genre", do: "text-white", else: "text-white/60 hover:text-white")
+          ]}
+        >
+          GENRE <.icon name="hero-chevron-down" class="size-6" />
+          <span class={[
+            "absolute -bottom-2 left-0 h-[4px] bg-yellow-500 transition-all duration-300",
+            if(@active_tab == "Genre", do: "w-full", else: "w-0 group-hover:w-full")
+          ]}>
+          </span>
+        </a>
+        <div
+          x-show="open"
+          x-collapse.duration.300ms
+          style="display: none;"
+          class="flex flex-col gap-4 mt-6 pl-4 border-l-2 border-white/20"
+        >
+          <%= for genre <- @genres do %>
+            <button
+              phx-click="set_genre"
+              phx-value-genre={genre}
+              onclick="document.getElementById('mobile-menu-toggle').checked = false;"
+              class={[
+                "text-left font-bold tracking-tight transition-colors cursor-pointer",
+                if(@selected_genre == genre,
+                  do: "text-yellow-400",
+                  else: "text-white/60 hover:text-white"
+                )
+              ]}
+            >
+              {genre}
+            </button>
+          <% end %>
+        </div>
+      </div>
+      
+<!-- Mobile Country Dropdown -->
+      <div class="relative w-fit" x-data="{ open: false }">
+        <a
+          href="#"
+          @click.prevent="open = !open"
+          class={[
+            "relative group font-black italic tracking-tighter transition flex items-center gap-2",
+            if(@active_tab == "Country", do: "text-white", else: "text-white/60 hover:text-white")
+          ]}
+        >
+          COUNTRY <.icon name="hero-chevron-down" class="size-6" />
+          <span class={[
+            "absolute -bottom-2 left-0 h-[4px] bg-yellow-500 transition-all duration-300",
+            if(@active_tab == "Country", do: "w-full", else: "w-0 group-hover:w-full")
+          ]}>
+          </span>
+        </a>
+        <div
+          x-show="open"
+          x-collapse.duration.300ms
+          style="display: none;"
+          class="flex flex-col gap-4 mt-6 pl-4 border-l-2 border-white/20"
+        >
+          <%= for country <- @countries do %>
+            <button
+              phx-click="set_country"
+              phx-value-country={country}
+              onclick="document.getElementById('mobile-menu-toggle').checked = false;"
+              class={[
+                "text-left text-xl font-bold tracking-tight transition-colors cursor-pointer",
+                if(@selected_country == country,
+                  do: "text-yellow-400",
+                  else: "text-white/60 hover:text-white"
+                )
+              ]}
+            >
+              {country}
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="Movie"
+        onclick="document.getElementById('mobile-menu-toggle').checked = false;"
+        class={[
+          "relative group font-black italic tracking-tighter transition w-fit",
+          if(@active_tab == "Movie", do: "text-white", else: "text-white/60 hover:text-white")
+        ]}
+      >
+        MOVIE
+        <span class={[
+          "absolute -bottom-2 left-0 h-[4px] bg-yellow-500 transition-all duration-300",
+          if(@active_tab == "Movie", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+
+      <a
+        href="#"
+        phx-click="set_tab"
+        phx-value-tab="TV Series"
+        onclick="document.getElementById('mobile-menu-toggle').checked = false;"
+        class={[
+          "relative group font-black italic tracking-tighter transition w-fit",
+          if(@active_tab == "TV Series", do: "text-white", else: "text-white/60 hover:text-white")
+        ]}
+      >
+        TV SERIES
+        <span class={[
+          "absolute -bottom-2 left-0 h-[4px] bg-yellow-500 transition-all duration-300",
+          if(@active_tab == "TV Series", do: "w-full", else: "w-0 group-hover:w-full")
+        ]}>
+        </span>
+      </a>
+    </nav>
+    <div class="mt-auto pt-10 border-t border-white/10 text-white/40 text-sm">
+      © 2026 FLIX. ALL RIGHTS RESERVED.
+    </div>
+  </div>
+</div>
+
+<%= if @active_tab == "TV Series" do %>
+  <!-- TV Series Empty State -->
+  <div class="relative min-h-screen flex flex-col justify-center items-center z-10 pt-20">
+    <div class="text-white/40 mb-6"><.icon name="hero-tv" class="w-24 h-24 stroke-1" /></div>
+    <h2 class="text-3xl md:text-5xl font-black italic tracking-tighter text-white/80 mb-4 text-center">
+      NO TV SERIES AVAILABLE
+    </h2>
+    <p class="text-white/60 text-center max-w-md">
+      We're currently expanding our library. Check back soon for new episodes and exclusive series!
+    </p>
+  </div>
+<% else %>
+  <%= if @active_tab == "Movie" || @search_query != "" do %>
+    <!-- Movie Grid Layout (Also used for Search Results) -->
+    <div class="bg-black relative min-h-screen z-10 pt-24 md:pt-32 px-6 md:px-10 pb-20">
+      <h2 class="text-3xl font-bold text-white mb-8 border-l-4 border-yellow-400 pl-4">
+        {if @search_query != "", do: "Search Results for '#{@search_query}'", else: "All Movies"}
+      </h2>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+        <%= for movie <- @filtered_movies do %>
+          <.movie_card movie={movie} />
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    
+<!-- Standard Hero and Carousel Layout -->
+    <div class={[
+      "relative min-h-screen transition-all duration-700",
+      if(@playing_trailer, do: "z-[100]", else: "flex flex-col justify-between z-auto")
+    ]}>
+      <!-- Dynamic Background Layer -->
+      <div
+        class={[
+          "absolute inset-0 z-0 pointer-events-none bg-cover bg-left md:bg-[80%_center] transition-all duration-700 ease-in-out",
+          if(@playing_trailer, do: "opacity-0", else: "opacity-100")
+        ]}
+        style={"background-image: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2)), linear-gradient(to top, rgba(0,0,0,1), transparent), url('#{@selected_movie.bg_image}');"}
+      >
+      </div>
+      
+<!-- Video Trailer Mode - Using FIXED to ensure it covers the layout Header/Footer -->
+      <%= if @playing_trailer do %>
+        <div class="fixed inset-0 z-[200] bg-black overflow-hidden pointer-events-none group/video">
+          <iframe
+            id="trailer-player"
+            phx-hook="YoutubePlayer"
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250%] h-[250%] md:w-[200%] md:h-[200%] aspect-video"
+            src={"https://www.youtube.com/embed/#{@selected_movie.trailer_id}?enablejsapi=1&autoplay=1&controls=0&mute=0&rel=0&iv_load_policy=3&modestbranding=1&playlist=#{@selected_movie.trailer_id}&loop=1"}
+            allow="autoplay; encrypted-media"
+          >
+          </iframe>
+          
+<!-- Video Controls Overlay - Shown on Hover (Desktop) or Tap (Mobile) -->
+          <div
+            id="video-overlay"
+            class="absolute inset-0 z-[210] flex flex-col justify-end bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 transition-opacity duration-300 pointer-events-auto cursor-pointer"
+          >
+            <div class="px-6 md:px-10 pb-12 flex flex-col gap-6">
+              <div
+                id="progress-container"
+                class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden cursor-pointer group/progress"
+              >
+                <div
+                  id="progress-bar"
+                  class="h-full bg-yellow-500 w-0 transition-all duration-100 ease-linear shadow-[0_0_10px_#facc15]"
+                >
+                </div>
+              </div>
+
+              <div class="flex items-center gap-8 pb-4">
+                <button
+                  phx-click={JS.dispatch("player-toggle-play", to: "#trailer-player")}
+                  class="text-white hover:text-yellow-500 transition-colors transform hover:scale-110 active:scale-95 cursor-pointer"
+                >
+                  <span id="play-icon" class="hidden">
+                    <.icon name="hero-play" class="w-12 h-12" />
+                  </span>
+                  <span id="pause-icon"><.icon name="hero-pause" class="w-12 h-12" /></span>
+                </button>
+                <button
+                  phx-click={JS.dispatch("player-toggle-mute", to: "#trailer-player")}
+                  class="text-white hover:text-yellow-500 transition-colors transform hover:scale-110 active:scale-95 cursor-pointer"
+                >
+                  <span id="mute-icon" class="hidden">
+                    <.icon name="hero-speaker-x-mark" class="w-10 h-10" />
+                  </span>
+                  <span id="unmute-icon">
+                    <.icon name="hero-speaker-wave" class="w-10 h-10" />
+                  </span>
+                </button>
+                <div class="text-white/80 tracking-[0.2em] font-bold text-xs">TRAILER MODE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+<!-- Floating Content in Trailer Mode -->
+        <div class="fixed top-6 left-6 md:left-10 z-[220] transition-all duration-1000 scale-75 origin-top-left">
+          <h1 class="font-bold leading-tighttext-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] text-5xl md:text-7xl">
+            {@selected_movie.title}<br />
+            <span class="text-2xl md:text-4xl opacity-80">
+              {@selected_movie.subtitle}
+            </span>
+          </h1>
+        </div>
+        
+<!-- Close Button -->
+        <button
+          phx-click="stop_trailer"
+          class="fixed top-6 right-6 md:right-10 z-[250] p-4 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full text-white transition-all active:scale-95 shadow-2xl hover:rotate-90 cursor-pointer"
+        >
+          <.icon name="hero-x-mark" class="w-10 h-10" />
+        </button>
+      <% end %>
+      
+<!-- Standard Hero Section (Hidden during trailer) -->
+      <div class={[
+        "relative z-10 flex flex-col justify-center px-6 md:px-10 transition-all duration-700 max-w-3xl",
+        if(@playing_trailer,
+          do: "opacity-0 pointer-events-none scale-90",
+          else: "flex-grow pt-24 md:pt-40 opacity-100"
+        )
+      ]}>
+        <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-4 drop-shadow-lg">
+          {@selected_movie.title}<br />
+          <span class="text-2xl md:text-4xl opacity-80">
+            {@selected_movie.subtitle}
+          </span>
+        </h1>
+
+        <div class="opacity-100 transition-opacity duration-700">
+          <!-- Badges / Info row -->
+          <div class="flex flex-wrap items-center gap-3 md:gap-4 text-xs md:text-sm text-gray-300 mb-6 font-medium drop-shadow-md">
+            <span class="bg-yellow-500 text-black px-1.5 py-0.5 font-extrabold rounded text-[10px] md:text-xs">
+              IMDb
+            </span>
+            <span>
+              {@selected_movie.imdb}
+              <span class="text-gray-400">({@selected_movie.reviews})</span>
+            </span>
+            <span class="hidden xs:inline">•</span>
+            <span>{@selected_movie.year}</span>
+            <span>•</span>
+            <span>{@selected_movie.duration}</span>
+            <span class="hidden sm:inline">•</span>
+            <span>{@selected_movie.genre}</span>
+          </div>
+
+          <p class="text-gray-200 mb-8 max-w-full md:max-w-xl text-xs md:text-sm leading-relaxed drop-shadow-md line-clamp-3 md:line-clamp-none">
+            {@selected_movie.description}
+          </p>
+          
+<!-- Buttons -->
+          <div class="flex flex-col sm:flex-row gap-4 sm:items-center">
+            <button
+              phx-click="play_trailer"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-lg border border-gray-400 hover:bg-white/10 hover:border-white transition font-medium backdrop-blur-sm active:scale-95 cursor-pointer"
+            >
+              Watch trailer
+            </button>
+            <button class="w-full sm:w-auto px-8 py-3.5 rounded-lg bg-[#f8c408] hover:bg-yellow-300 text-black flex items-center justify-center gap-2 font-bold transition shadow-lg shadow-yellow-500/20 active:scale-95 cursor-pointer">
+              <.icon name="hero-play" class="w-5 h-5 solid" /> Watch now
+            </button>
+          </div>
+        </div>
+      </div>
+      
+<!-- Standard Carousel (Hidden during trailer) -->
+      <div
+        x-data="{}"
+        class={[
+          "relative z-20 mt-12 md:mt-16 px-6 md:px-10 pb-8 transition-all duration-700 pointer-events-auto",
+          if(@playing_trailer,
+            do: "opacity-0 pointer-events-none translate-y-20",
+            else: "opacity-100 flex-none"
+          )
+        ]}
+      >
+        <div class="flex justify-between items-end mb-4 pr-10">
+          <h2 class="text-lg font-bold text-white/80 uppercase">
+            <%= cond do %>
+              <% @active_tab == "Genre" && @selected_genre -> %>
+                {@selected_genre} Movies
+              <% @active_tab == "Country" && @selected_country -> %>
+                {@selected_country} Highlights
+              <% true -> %>
+                Trending Now
+            <% end %>
+          </h2>
+          <div class="hidden sm:flex gap-2">
+            <button
+              @click="$refs.carousel.scrollBy({left: -300, behavior: 'smooth'})"
+              class="p-2 border border-gray-600 rounded hover:bg-white/10 backdrop-blur-sm transition-colors active:scale-90 cursor-pointer"
+            >
+              <.icon name="hero-chevron-left" class="size-5" />
+            </button>
+            <button
+              @click="$refs.carousel.scrollBy({left: 300, behavior: 'smooth'})"
+              class="p-2 border border-gray-600 rounded hover:bg-white/10 backdrop-blur-sm transition-colors active:scale-90 cursor-pointer"
+            >
+              <.icon name="hero-chevron-right" class="size-5" />
+            </button>
+          </div>
+        </div>
+
+        <div x-ref="carousel" class="flex gap-4 overflow-x-auto no-scrollbar snap-x pb-6 pt-10">
+          <%= for movie <- @filtered_movies do %>
+            <div
+              phx-click="select_movie"
+              phx-value-id={movie.id}
+              class={[
+                "snap-center flex-none w-40 md:w-48 transition-all hover:-translate-y-2 cursor-pointer duration-300 relative group pointer-events-auto",
+                @selected_movie.id == movie.id && "scale-105 z-20 mx-2"
+              ]}
+            >
+              <%= if @selected_movie.id == movie.id do %>
+                <div class="absolute inset-[-4px] bg-gradient-to-b from-transparent to-yellow-500 rounded-xl opacity-100 blur-sm pointer-events-none">
+                </div>
+                <img
+                  src={movie.poster_image}
+                  class="w-full h-60 md:h-[19rem] object-cover rounded-xl shadow-2xl relative z-10 border-2 border-yellow-500 bg-gray-900"
+                />
+              <% else %>
+                <div class="absolute inset-0 bg-yellow-400 rounded-xl opacity-0 group-hover:opacity-100 blur transition-opacity duration-300 pointer-events-none">
+                </div>
+                <img
+                  src={movie.poster_image}
+                  class="w-full h-56 md:h-72 object-cover rounded-xl shadow-lg relative z-10 border border-gray-700 bg-gray-900 grayscale-[20%] group-hover:grayscale-0 transition-all pointer-events-none"
+                />
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<!-- Suggest a Movie Form -->
+<div class="bg-black py-16 px-6 md:px-10 border-t border-white/10">
+  <div class="max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-white mb-2">Missing a Movie?</h2>
+      <p class="text-gray-400">
+        Suggest a title below and it will instantly appear on your screen!
+      </p>
+    </div>
+
+    <.form
+      for={@form}
+      phx-change="validate"
+      phx-submit="save"
+      class="flex flex-col gap-6 p-8 bg-black rounded-2xl border border-gray-800 shadow-2xl relative overflow-hidden"
+    >
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-yellow-500 to-yellow-300">
+      </div>
+
+      <.input 
+        field={@form[:title]} 
+        type="text" 
+        label="Movie Title"
+        placeholder="e.g. Inception" 
+      />
+
+      <.input 
+        field={@form[:genre]} 
+        type="text" 
+        label="Genre"
+        placeholder="e.g. Sci-Fi" 
+      />
+
+      <button
+        type="submit"
+        phx-disable-with="Adding..."
+        class="mt-2 w-full bg-yellow-400 hover:bg-yellow-500 text-black font-bold py-3 px-4 rounded-lg transition-colors duration-200 cursor-pointer"
+      >
+        Suggest Movie
+      </button>
+    </.form>
+  </div>
+</div>
